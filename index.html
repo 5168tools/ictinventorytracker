@@ -1,0 +1,1283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>School ICT Consumables Tracker</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons for crisp, modern iconography -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .tab-active {
+            border-bottom: 2px solid #2563eb;
+            color: #2563eb;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <!-- Logo & Title -->
+                <div class="flex items-center gap-3">
+                    <div class="bg-brand-600 text-white p-2 rounded-xl shadow-sm flex items-center justify-center">
+                        <i class="ph ph-cpu text-2xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">School ICT Inventory</h1>
+                        <p class="text-xs text-slate-500 hidden sm:block">Consumables & Spare Parts Tracker</p>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button onclick="openExportModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-brand-500 transition shadow-sm" title="Export CSV">
+                        <i class="ph ph-download-simple text-lg"></i>
+                        <span class="hidden md:inline">Export CSV</span>
+                    </button>
+                    <button onclick="openItemModal()" class="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-white bg-brand-600 rounded-xl hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition shadow-sm">
+                        <i class="ph ph-plus-circle text-lg"></i>
+                        <span>Add Consumable</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- KPI Summary Cards -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" id="kpi-section">
+            <!-- Total Unique Items -->
+            <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">Total Consumables</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1" id="kpi-total-items">0</p>
+                </div>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-blue-50 text-brand-600 flex items-center justify-center">
+                    <i class="ph ph-package text-xl sm:text-2xl"></i>
+                </div>
+            </div>
+
+            <!-- Low Stock Alerts -->
+            <div onclick="filterByStatus('low')" class="cursor-pointer bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between hover:border-amber-300 transition">
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">Low Stock Alerts</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-amber-600 mt-1" id="kpi-low-stock">0</p>
+                </div>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                    <i class="ph ph-warning text-xl sm:text-2xl"></i>
+                </div>
+            </div>
+
+            <!-- Out of Stock -->
+            <div onclick="filterByStatus('out')" class="cursor-pointer bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between hover:border-rose-300 transition">
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">Out of Stock</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-rose-600 mt-1" id="kpi-out-stock">0</p>
+                </div>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
+                    <i class="ph ph-prohibit text-xl sm:text-2xl"></i>
+                </div>
+            </div>
+
+            <!-- Recent Logs Count -->
+            <div onclick="switchTab('logs')" class="cursor-pointer bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between hover:border-emerald-300 transition">
+                <div>
+                    <p class="text-xs sm:text-sm font-medium text-slate-500">Logged Actions</p>
+                    <p class="text-2xl sm:text-3xl font-bold text-emerald-600 mt-1" id="kpi-total-logs">0</p>
+                </div>
+                <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                    <i class="ph ph-clipboard-text text-xl sm:text-2xl"></i>
+                </div>
+            </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <div class="border-b border-slate-200 flex justify-between items-center">
+            <nav class="flex space-x-6" aria-label="Tabs">
+                <button id="tab-inventory" onclick="switchTab('inventory')" class="tab-active py-3 px-1 text-sm font-medium flex items-center gap-2 transition">
+                    <i class="ph ph-list-dashes text-lg"></i>
+                    <span>Inventory Stock</span>
+                </button>
+                <button id="tab-logs" onclick="switchTab('logs')" class="text-slate-500 hover:text-slate-700 py-3 px-1 text-sm font-medium flex items-center gap-2 transition">
+                    <i class="ph ph-clock-counter-clockwise text-lg"></i>
+                    <span>Usage & Restock Log</span>
+                </button>
+            </nav>
+            <button onclick="openResetModal()" class="text-xs text-slate-400 hover:text-rose-600 flex items-center gap-1 py-2 transition" title="Reset sample data">
+                <i class="ph ph-arrows-counter-clockwise"></i>
+                <span class="hidden sm:inline">Reset Demo Data</span>
+            </button>
+        </div>
+
+        <!-- VIEW 1: INVENTORY LIST -->
+        <div id="view-inventory" class="space-y-4">
+            <!-- Filters & Search Bar -->
+            <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                <!-- Search -->
+                <div class="relative flex-1">
+                    <i class="ph ph-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-lg"></i>
+                    <input type="text" id="search-input" oninput="renderInventory()" placeholder="Search by name, brand, model, or storage location..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
+                </div>
+
+                <!-- Category Dropdown & Low Stock Toggle -->
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-3">
+                    <select id="category-filter" onchange="renderInventory()" class="w-full sm:w-48 px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                        <option value="ALL">All Categories</option>
+                    </select>
+
+                    <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-50 border border-slate-200 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-100 transition select-none whitespace-nowrap">
+                        <input type="checkbox" id="low-stock-toggle" onchange="renderInventory()" class="rounded text-brand-600 focus:ring-brand-500 w-4 h-4">
+                        <span>Needs Restock Only</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Inventory Grid / Cards (Mobile friendly + Desktop clean table/cards) -->
+            <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- Dynamic Cards Injected Here -->
+            </div>
+
+            <!-- Empty State -->
+            <div id="empty-inventory" class="hidden bg-white rounded-2xl border border-slate-200 p-12 text-center">
+                <div class="w-16 h-16 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <i class="ph ph-magnifying-glass text-3xl"></i>
+                </div>
+                <h3 class="text-base font-semibold text-slate-900">No consumables found</h3>
+                <p class="text-sm text-slate-500 mt-1 max-w-sm mx-auto">Try adjusting your search or category filter, or add a new consumable item to your school's inventory.</p>
+                <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition">
+                    Clear Filters
+                </button>
+            </div>
+        </div>
+
+        <!-- VIEW 2: TRANSACTION LOGS -->
+        <div id="view-logs" class="hidden space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                        <h2 class="text-base font-semibold text-slate-900">Issuance & Restock History</h2>
+                        <p class="text-xs text-slate-500">Audit trail of consumables deployed to classrooms or restocked by ICT staff.</p>
+                    </div>
+                    <div class="relative w-full sm:w-64">
+                        <i class="ph ph-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="log-search-input" oninput="renderLogs()" placeholder="Filter logs by room or item..." class="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                <th class="py-3.5 px-4">Date & Time</th>
+                                <th class="py-3.5 px-4">Action</th>
+                                <th class="py-3.5 px-4">Consumable Item</th>
+                                <th class="py-3.5 px-4">Qty</th>
+                                <th class="py-3.5 px-4">Room / Staff / Notes</th>
+                            </tr>
+                        </thead>
+                        <tbody id="logs-table-body" class="divide-y divide-slate-100 text-sm">
+                            <!-- Logs injected here -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="empty-logs" class="hidden p-10 text-center text-slate-500 text-sm">
+                    No activity logs recorded yet. Issue or restock an item to see history here.
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 mt-auto py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-2">
+            <p>School ICT Department • Consumables Management System</p>
+            <p>Data is saved automatically in your browser</p>
+        </div>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: ADD / EDIT CUSTOM CONSUMABLE                                 -->
+    <!-- ===================================================================== -->
+    <div id="item-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog" aria-modal="true">
+        <div class="flex items-end sm:items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <!-- Backdrop -->
+            <div onclick="closeItemModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <!-- Modal Panel -->
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg w-full border border-slate-200">
+                <form id="item-form" onsubmit="saveItem(event)">
+                    <div class="bg-white px-5 pt-5 pb-4 sm:p-6">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="item-modal-title">
+                                <i class="ph ph-plus-circle text-brand-600 text-xl"></i>
+                                <span>Add New Consumable</span>
+                            </h3>
+                            <button type="button" onclick="closeItemModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                                <i class="ph ph-x text-xl"></i>
+                            </button>
+                        </div>
+
+                        <input type="hidden" id="item-id">
+
+                        <div class="mt-4 space-y-4">
+                            <!-- Item Name -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Item Name *</label>
+                                <input type="text" id="item-name" required placeholder="e.g., 10m HDMI Cable, NEC NP43LP Lamp" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <!-- Category Selection + Custom Category Option -->
+                            <div>
+                                <div class="flex justify-between items-center mb-1">
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide">Category *</label>
+                                    <button type="button" onclick="toggleCustomCategory()" id="toggle-cat-btn" class="text-xs font-medium text-brand-600 hover:text-brand-700">
+                                        + New Category
+                                    </button>
+                                </div>
+                                <select id="item-category-select" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                    <!-- Populated dynamically -->
+                                </select>
+                                <input type="text" id="item-category-custom" placeholder="Enter new category name (e.g., Audio/Visual, Batteries)" class="hidden w-full px-3.5 py-2.5 border border-brand-300 bg-brand-50/30 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <!-- Brand / Model Compatibility -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Brand / Compatible Models</label>
+                                <input type="text" id="item-brand" placeholder="e.g., Epson EB-X41 / NEC ME402X / HP LaserJet" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <!-- Quantity, Unit, Low Stock Threshold -->
+                            <div class="grid grid-cols-3 gap-3">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Current Qty *</label>
+                                    <input type="number" id="item-qty" min="0" required value="5" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Alert Level *</label>
+                                    <input type="number" id="item-min" min="0" required value="2" title="Low stock warning threshold" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Unit *</label>
+                                    <select id="item-unit" class="w-full px-3 py-2.5 border border-slate-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                        <option value="pcs">pcs</option>
+                                        <option value="boxes">boxes</option>
+                                        <option value="cartridges">cartridges</option>
+                                        <option value="lamps">lamps</option>
+                                        <option value="packs">packs</option>
+                                        <option value="rolls">rolls</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <!-- Storage Location -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Storage Location / Cabinet</label>
+                                <input type="text" id="item-location" placeholder="e.g., ICT Office Cabinet B, Shelf 2" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <!-- Notes -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1">Notes / Supplier Part #</label>
+                                <textarea id="item-notes" rows="2" placeholder="Optional supplier details, part numbers, or usage tips..." class="w-full px-3.5 py-2 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Modal Footer -->
+                    <div class="bg-slate-50 px-5 py-3.5 sm:px-6 flex flex-row-reverse gap-2 border-t border-slate-200">
+                        <button type="submit" class="w-full sm:w-auto inline-flex justify-center items-center gap-1.5 rounded-xl border border-transparent shadow-sm px-5 py-2.5 bg-brand-600 text-sm font-medium text-white hover:bg-brand-700 focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                            <i class="ph ph-check-circle text-lg"></i>
+                            <span>Save Consumable</span>
+                        </button>
+                        <button type="button" onclick="closeItemModal()" class="w-full sm:w-auto inline-flex justify-center rounded-xl border border-slate-300 shadow-sm px-4 py-2.5 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none transition">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: ISSUE / RESTOCK TRANSACTION MODAL                            -->
+    <!-- ===================================================================== -->
+    <div id="tx-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="flex items-end sm:items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div onclick="closeTxModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md w-full border border-slate-200">
+                <form onsubmit="submitTransaction(event)">
+                    <div class="bg-white px-5 pt-5 pb-4 sm:p-6">
+                        <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2" id="tx-modal-title">
+                                <!-- Dynamic Title -->
+                            </h3>
+                            <button type="button" onclick="closeTxModal()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+                                <i class="ph ph-x text-xl"></i>
+                            </button>
+                        </div>
+
+                        <input type="hidden" id="tx-item-id">
+                        <input type="hidden" id="tx-type">
+
+                        <!-- Item Summary Banner -->
+                        <div class="mt-4 p-3.5 bg-slate-50 rounded-xl border border-slate-200 flex justify-between items-center">
+                            <div>
+                                <p class="text-sm font-bold text-slate-900" id="tx-item-name">Item Name</p>
+                                <p class="text-xs text-slate-500" id="tx-item-brand">Brand info</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs text-slate-500 block">Available</span>
+                                <span class="text-base font-bold text-slate-900" id="tx-item-current">0 pcs</span>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 space-y-4">
+                            <!-- Quantity -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1" id="tx-qty-label">Quantity *</label>
+                                <input type="number" id="tx-qty" min="1" required value="1" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-base font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500">
+                            </div>
+
+                            <!-- Classroom / Staff / Reference -->
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wide mb-1" id="tx-ref-label">Issued To (Room / Staff Name) *</label>
+                                <input type="text" id="tx-reference" required placeholder="e.g., Room 204 Projector, Staff Room Printer" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                                <!-- Quick Chips for School Locations -->
+                                <div id="quick-room-chips" class="flex flex-wrap gap-1.5 mt-2">
+                                    <button type="button" onclick="setTxRef('Staff Room')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">Staff Room</button>
+                                    <button type="button" onclick="setTxRef('Admin Office')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">Admin Office</button>
+                                    <button type="button" onclick="setTxRef('School Hall')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">School Hall</button>
+                                    <button type="button" onclick="setTxRef('Computer Lab 1')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg transition">Computer Lab 1</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 px-5 py-3.5 sm:px-6 flex flex-row-reverse gap-2 border-t border-slate-200">
+                        <button type="submit" id="tx-submit-btn" class="w-full sm:w-auto inline-flex justify-center items-center gap-1.5 rounded-xl border border-transparent shadow-sm px-5 py-2.5 text-sm font-medium text-white focus:outline-none transition">
+                            Confirm
+                        </button>
+                        <button type="button" onclick="closeTxModal()" class="w-full sm:w-auto inline-flex justify-center rounded-xl border border-slate-300 shadow-sm px-4 py-2.5 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 transition">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: EXPORT & CONFIRMATION DIALOGS                                -->
+    <!-- ===================================================================== -->
+    <div id="export-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div onclick="closeExportModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+            <div class="relative bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 z-10">
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="ph ph-file-csv text-brand-600 text-2xl"></i>
+                    <span>Export School Report</span>
+                </h3>
+                <p class="text-sm text-slate-500 mt-1">Download CSV spreadsheets for school inventory audits or restock orders.</p>
+                <div class="mt-5 space-y-2.5">
+                    <button onclick="exportInventoryCSV()" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition text-left">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-900">Current Stock Inventory</p>
+                            <p class="text-xs text-slate-500">All consumables, quantities & alert levels</p>
+                        </div>
+                        <i class="ph ph-download-simple text-brand-600 text-lg"></i>
+                    </button>
+                    <button onclick="exportLogsCSV()" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-slate-200 hover:border-brand-500 hover:bg-brand-50/50 transition text-left">
+                        <div>
+                            <p class="text-sm font-semibold text-slate-900">Usage & Restock History</p>
+                            <p class="text-xs text-slate-500">Complete log of classroom issuances</p>
+                        </div>
+                        <i class="ph ph-download-simple text-brand-600 text-lg"></i>
+                    </button>
+                </div>
+                <button onclick="closeExportModal()" class="mt-5 w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Confirm Modal (Replaces browser confirm/alert) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden overflow-y-auto" role="dialog" aria-modal="true">
+        <div class="flex items-center justify-center min-h-screen px-4">
+            <div onclick="closeConfirmModal()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs"></div>
+            <div class="relative bg-white rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 z-10">
+                <div class="w-12 h-12 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+                    <i class="ph ph-warning-circle text-2xl"></i>
+                </div>
+                <h3 class="text-lg font-bold text-slate-900" id="confirm-title">Are you sure?</h3>
+                <p class="text-sm text-slate-500 mt-1" id="confirm-message">This action cannot be undone.</p>
+                <div class="mt-6 flex gap-3">
+                    <button onclick="closeConfirmModal()" class="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium rounded-xl transition">
+                        Cancel
+                    </button>
+                    <button id="confirm-action-btn" class="flex-1 py-2.5 bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium rounded-xl transition">
+                        Confirm
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Banner -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+            <i id="toast-icon" class="ph ph-check-circle text-emerald-400 text-lg"></i>
+            <span id="toast-msg">Action completed</span>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // =========================================================================
+        // 1. DEFAULT SCHOOL ICT CONSUMABLES DATA
+        // =========================================================================
+        const DEFAULT_ITEMS = [
+            {
+                id: 'item-1',
+                name: '10m High-Speed HDMI Cable',
+                category: 'Cables & Adapters',
+                brand: 'Universal / Classroom AV',
+                qty: 8,
+                minThreshold: 4,
+                unit: 'pcs',
+                location: 'ICT Store - Rack A2',
+                notes: 'Braided 4K HDMI cables for classroom ceiling projectors & teacher desks.'
+            },
+            {
+                id: 'item-2',
+                name: 'NEC Replacement Projector Lamp',
+                category: 'Projector Lamps',
+                brand: 'NEC (NP43LP / ME382U / MC372X)',
+                qty: 2,
+                minThreshold: 3,
+                unit: 'lamps',
+                location: 'ICT Office - Locked Cabinet 1',
+                notes: 'Original OEM lamps for Block A & B classroom projectors.'
+            },
+            {
+                id: 'item-3',
+                name: 'Epson Replacement Projector Lamp',
+                category: 'Projector Lamps',
+                brand: 'Epson (ELPLP97 / EB-X41 / EB-982W)',
+                qty: 5,
+                minThreshold: 3,
+                unit: 'lamps',
+                location: 'ICT Office - Locked Cabinet 1',
+                notes: 'Used in Science Labs and Music Room.'
+            },
+            {
+                id: 'item-4',
+                name: 'HP 58A Black LaserJet Toner',
+                category: 'Printing Supplies',
+                brand: 'HP LaserJet Pro M404 / M428',
+                qty: 6,
+                minThreshold: 3,
+                unit: 'cartridges',
+                location: 'ICT Store - Shelf C1',
+                notes: 'Standard yield toner for Staff Room & Admin Office printers.'
+            },
+            {
+                id: 'item-5',
+                name: 'Brother TN-3448 High Yield Toner',
+                category: 'Printing Supplies',
+                brand: 'Brother HL-L5100DN / MFC-L5900DW',
+                qty: 0,
+                minThreshold: 2,
+                unit: 'cartridges',
+                location: 'ICT Store - Shelf C2',
+                notes: 'For Library and General Office network printers. Urgent reorder.'
+            },
+            {
+                id: 'item-6',
+                name: 'USB-C to HDMI Multiport Adapter',
+                category: 'Cables & Adapters',
+                brand: 'Apple / Dell / Lenovo Teacher Laptops',
+                qty: 11,
+                minThreshold: 5,
+                unit: 'pcs',
+                location: 'ICT Store - Drawer B1',
+                notes: 'Issued to teachers with newer USB-C laptops.'
+            }
+        ];
+
+        const DEFAULT_LOGS = [
+            {
+                id: 'log-1',
+                timestamp: new Date(Date.now() - 86400000 * 2).toISOString(),
+                type: 'ISSUE',
+                itemId: 'item-2',
+                itemName: 'NEC Replacement Projector Lamp',
+                qty: 1,
+                unit: 'lamps',
+                reference: 'Room 304 (Lamp warning light on)'
+            },
+            {
+                id: 'log-2',
+                timestamp: new Date(Date.now() - 86400000 * 1).toISOString(),
+                type: 'ISSUE',
+                itemId: 'item-1',
+                itemName: '10m High-Speed HDMI Cable',
+                qty: 2,
+                unit: 'pcs',
+                reference: 'Room 108 & Science Lab 2'
+            },
+            {
+                id: 'log-3',
+                timestamp: new Date(Date.now() - 3600000 * 4).toISOString(),
+                type: 'RESTOCK',
+                itemId: 'item-4',
+                itemName: 'HP 58A Black LaserJet Toner',
+                qty: 4,
+                unit: 'cartridges',
+                reference: 'Vendor Delivery - PO #2026-884'
+            }
+        ];
+
+        // =========================================================================
+        // 2. STATE MANAGEMENT
+        // =========================================================================
+        let inventory = [];
+        let logs = [];
+        let isCustomCategoryMode = false;
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            populateCategoryDropdowns();
+            updateKPIs();
+            renderInventory();
+            renderLogs();
+        });
+
+        function loadData() {
+            try {
+                const savedItems = localStorage.getItem('school_ict_inventory_v1');
+                const savedLogs = localStorage.getItem('school_ict_logs_v1');
+
+                if (savedItems) {
+                    inventory = JSON.parse(savedItems);
+                } else {
+                    inventory = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+                    saveData();
+                }
+
+                if (savedLogs) {
+                    logs = JSON.parse(savedLogs);
+                } else {
+                    logs = JSON.parse(JSON.stringify(DEFAULT_LOGS));
+                    saveData();
+                }
+            } catch (e) {
+                console.error("Error loading storage:", e);
+                inventory = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+                logs = JSON.parse(JSON.stringify(DEFAULT_LOGS));
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem('school_ict_inventory_v1', JSON.stringify(inventory));
+                localStorage.setItem('school_ict_logs_v1', JSON.stringify(logs));
+            } catch (e) {
+                console.error("Error saving storage:", e);
+            }
+            updateKPIs();
+            populateCategoryDropdowns();
+        }
+
+        // =========================================================================
+        // 3. UI RENDERING & FILTERING
+        // =========================================================================
+        function getStockStatus(item) {
+            if (item.qty <= 0) {
+                return { code: 'out', label: 'Out of Stock', badgeClass: 'bg-rose-100 text-rose-700 border-rose-200', dotClass: 'bg-rose-500' };
+            } else if (item.qty <= item.minThreshold) {
+                return { code: 'low', label: 'Low Stock', badgeClass: 'bg-amber-100 text-amber-800 border-amber-200', dotClass: 'bg-amber-500' };
+            } else {
+                return { code: 'ok', label: 'In Stock', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-200', dotClass: 'bg-emerald-500' };
+            }
+        }
+
+        function getCategoryIcon(category) {
+            const cat = category.toLowerCase();
+            if (cat.includes('cable') || cat.includes('adapter')) return 'ph-plugs-connected';
+            if (cat.includes('projector') || cat.includes('lamp')) return 'ph-projector-screen-chart';
+            if (cat.includes('print') || cat.includes('toner') || cat.includes('ink')) return 'ph-printer';
+            if (cat.includes('battery') || cat.includes('power')) return 'ph-battery-charging';
+            if (cat.includes('network') || cat.includes('wifi')) return 'ph-wifi-high';
+            return 'ph-cube';
+        }
+
+        function updateKPIs() {
+            const totalItems = inventory.length;
+            const lowStock = inventory.filter(i => i.qty > 0 && i.qty <= i.minThreshold).length;
+            const outStock = inventory.filter(i => i.qty <= 0).length;
+
+            document.getElementById('kpi-total-items').textContent = totalItems;
+            document.getElementById('kpi-low-stock').textContent = lowStock;
+            document.getElementById('kpi-out-stock').textContent = outStock;
+            document.getElementById('kpi-total-logs').textContent = logs.length;
+        }
+
+        function populateCategoryDropdowns() {
+            // Extract unique categories + standard school categories
+            const defaultCats = ['Cables & Adapters', 'Projector Lamps', 'Printing Supplies', 'Batteries & Power', 'Peripherals'];
+            const existingCats = inventory.map(i => i.category);
+            const allCategories = [...new Set([...defaultCats, ...existingCats])].sort();
+
+            // 1. Filter Dropdown
+            const filterSelect = document.getElementById('category-filter');
+            const currentFilter = filterSelect.value;
+            filterSelect.innerHTML = '<option value="ALL">All Categories</option>';
+            allCategories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                filterSelect.appendChild(opt);
+            });
+            if (allCategories.includes(currentFilter)) {
+                filterSelect.value = currentFilter;
+            }
+
+            // 2. Add/Edit Modal Dropdown
+            const itemCatSelect = document.getElementById('item-category-select');
+            itemCatSelect.innerHTML = '';
+            allCategories.forEach(cat => {
+                const opt = document.createElement('option');
+                opt.value = cat;
+                opt.textContent = cat;
+                itemCatSelect.appendChild(opt);
+            });
+        }
+
+        function renderInventory() {
+            const grid = document.getElementById('inventory-grid');
+            const emptyState = document.getElementById('empty-inventory');
+            const searchQuery = document.getElementById('search-input').value.toLowerCase().trim();
+            const categoryFilter = document.getElementById('category-filter').value;
+            const lowStockOnly = document.getElementById('low-stock-toggle').checked;
+
+            const filtered = inventory.filter(item => {
+                const matchesSearch = !searchQuery ||
+                    item.name.toLowerCase().includes(searchQuery) ||
+                    (item.brand && item.brand.toLowerCase().includes(searchQuery)) ||
+                    (item.location && item.location.toLowerCase().includes(searchQuery)) ||
+                    item.category.toLowerCase().includes(searchQuery);
+
+                const matchesCat = categoryFilter === 'ALL' || item.category === categoryFilter;
+                const matchesLowStock = !lowStockOnly || (item.qty <= item.minThreshold);
+
+                return matchesSearch && matchesCat && matchesLowStock;
+            });
+
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(item => {
+                const status = getStockStatus(item);
+                const iconClass = getCategoryIcon(item.category);
+
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition flex flex-col justify-between overflow-hidden';
+
+                card.innerHTML = `
+                    <div class="p-5">
+                        <!-- Top Row: Category & Status Badge -->
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <span class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
+                                <i class="ph ${iconClass} text-brand-600 text-sm"></i>
+                                ${escapeHTML(item.category)}
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full border ${status.badgeClass}">
+                                <span class="w-1.5 h-1.5 rounded-full ${status.dotClass}"></span>
+                                ${status.label}
+                            </span>
+                        </div>
+
+                        <!-- Title & Brand -->
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <h3 class="text-base font-bold text-slate-900 leading-snug">${escapeHTML(item.name)}</h3>
+                                ${item.brand ? `<p class="text-xs text-slate-500 mt-0.5 font-medium">${escapeHTML(item.brand)}</p>` : ''}
+                            </div>
+                            <!-- Edit / Delete menu buttons -->
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="openItemModal('${item.id}')" class="p-1.5 text-slate-400 hover:text-brand-600 hover:bg-brand-50 rounded-lg transition" title="Edit Consumable">
+                                    <i class="ph ph-pencil-simple text-base"></i>
+                                </button>
+                                <button onclick="confirmDeleteItem('${item.id}')" class="p-1.5 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Delete Consumable">
+                                    <i class="ph ph-trash text-base"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Quantity Display & Location -->
+                        <div class="mt-4 pt-3 border-t border-slate-100 flex items-end justify-between">
+                            <div>
+                                <span class="text-xs text-slate-400 block">Current Stock</span>
+                                <div class="flex items-baseline gap-1.5 mt-0.5">
+                                    <span class="text-2xl font-extrabold ${item.qty <= 0 ? 'text-rose-600' : (item.qty <= item.minThreshold ? 'text-amber-600' : 'text-slate-900')}">${item.qty}</span>
+                                    <span class="text-sm font-medium text-slate-500">${escapeHTML(item.unit)}</span>
+                                    <span class="text-xs text-slate-400 ml-1">(Min: ${item.minThreshold})</span>
+                                </div>
+                            </div>
+                            ${item.location ? `
+                            <div class="text-right max-w-[50%]">
+                                <span class="text-[11px] text-slate-400 block">Location</span>
+                                <span class="text-xs font-medium text-slate-700 truncate block" title="${escapeHTML(item.location)}">
+                                    <i class="ph ph-map-pin text-slate-400"></i> ${escapeHTML(item.location)}
+                                </span>
+                            </div>` : ''}
+                        </div>
+
+                        ${item.notes ? `<p class="mt-2.5 text-xs text-slate-500 bg-slate-50 p-2 rounded-lg line-clamp-2">${escapeHTML(item.notes)}</p>` : ''}
+                    </div>
+
+                    <!-- Card Action Footer: Issue vs Restock -->
+                    <div class="bg-slate-50 px-4 py-3 border-t border-slate-200 grid grid-cols-2 gap-2.5">
+                        <button onclick="openTxModal('${item.id}', 'ISSUE')" ${item.qty <= 0 ? 'disabled' : ''} class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold transition ${item.qty <= 0 ? 'bg-slate-200 text-slate-400 cursor-not-allowed' : 'bg-white border border-slate-300 text-slate-700 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 shadow-2xs'}">
+                            <i class="ph ph-minus-circle text-base ${item.qty <= 0 ? '' : 'text-rose-500'}"></i>
+                            <span>Issue / Use</span>
+                        </button>
+                        <button onclick="openTxModal('${item.id}', 'RESTOCK')" class="inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-200 shadow-2xs transition">
+                            <i class="ph ph-plus-circle text-base text-emerald-600"></i>
+                            <span>Restock</span>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderLogs() {
+            const tbody = document.getElementById('logs-table-body');
+            const emptyLogs = document.getElementById('empty-logs');
+            const query = document.getElementById('log-search-input').value.toLowerCase().trim();
+
+            const filteredLogs = logs.filter(log => {
+                return !query ||
+                    log.itemName.toLowerCase().includes(query) ||
+                    log.reference.toLowerCase().includes(query) ||
+                    log.type.toLowerCase().includes(query);
+            });
+
+            tbody.innerHTML = '';
+
+            if (filteredLogs.length === 0) {
+                emptyLogs.classList.remove('hidden');
+                return;
+            }
+            emptyLogs.classList.add('hidden');
+
+            // Sort newest first
+            const sorted = [...filteredLogs].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+            sorted.forEach(log => {
+                const dateObj = new Date(log.timestamp);
+                const dateStr = dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+                const timeStr = dateObj.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+
+                const isIssue = log.type === 'ISSUE';
+                const badge = isIssue
+                    ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-700"><i class="ph ph-arrow-up-right"></i> Issued</span>`
+                    : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-700"><i class="ph ph-arrow-down-left"></i> Restocked</span>`;
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 whitespace-nowrap">
+                        <div class="text-xs font-medium text-slate-900">${dateStr}</div>
+                        <div class="text-[11px] text-slate-400">${timeStr}</div>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap">${badge}</td>
+                    <td class="py-3.5 px-4 font-medium text-slate-800">${escapeHTML(log.itemName)}</td>
+                    <td class="py-3.5 px-4 whitespace-nowrap font-bold ${isIssue ? 'text-rose-600' : 'text-emerald-600'}">
+                        ${isIssue ? '-' : '+'}${log.qty} <span class="text-xs font-normal text-slate-500">${escapeHTML(log.unit || '')}</span>
+                    </td>
+                    <td class="py-3.5 px-4 text-slate-600">${escapeHTML(log.reference)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // =========================================================================
+        // 4. TABS & QUICK FILTERS
+        // =========================================================================
+        function switchTab(tabName) {
+            const invView = document.getElementById('view-inventory');
+            const logsView = document.getElementById('view-logs');
+            const invTab = document.getElementById('tab-inventory');
+            const logsTab = document.getElementById('tab-logs');
+
+            if (tabName === 'inventory') {
+                invView.classList.remove('hidden');
+                logsView.classList.add('hidden');
+                invTab.classList.add('tab-active');
+                invTab.classList.remove('text-slate-500');
+                logsTab.classList.remove('tab-active');
+                logsTab.classList.add('text-slate-500');
+            } else {
+                invView.classList.add('hidden');
+                logsView.classList.remove('hidden');
+                logsTab.classList.add('tab-active');
+                logsTab.classList.remove('text-slate-500');
+                invTab.classList.remove('tab-active');
+                invTab.classList.add('text-slate-500');
+                renderLogs();
+            }
+        }
+
+        function filterByStatus(statusType) {
+            switchTab('inventory');
+            document.getElementById('search-input').value = '';
+            document.getElementById('category-filter').value = 'ALL';
+            document.getElementById('low-stock-toggle').checked = true;
+            renderInventory();
+            showToast('Showing items that need restocking');
+        }
+
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            document.getElementById('category-filter').value = 'ALL';
+            document.getElementById('low-stock-toggle').checked = false;
+            renderInventory();
+        }
+
+        // =========================================================================
+        // 5. ADD / EDIT CONSUMABLE MODAL LOGIC
+        // =========================================================================
+        function toggleCustomCategory() {
+            isCustomCategoryMode = !isCustomCategoryMode;
+            const selectEl = document.getElementById('item-category-select');
+            const inputEl = document.getElementById('item-category-custom');
+            const btnEl = document.getElementById('toggle-cat-btn');
+
+            if (isCustomCategoryMode) {
+                selectEl.classList.add('hidden');
+                inputEl.classList.remove('hidden');
+                inputEl.required = true;
+                inputEl.focus();
+                btnEl.textContent = 'Choose Existing';
+            } else {
+                selectEl.classList.remove('hidden');
+                inputEl.classList.add('hidden');
+                inputEl.required = false;
+                btnEl.textContent = '+ New Category';
+            }
+        }
+
+        function openItemModal(itemId = null) {
+            const modal = document.getElementById('item-modal');
+            const title = document.getElementById('item-modal-title');
+            const form = document.getElementById('item-form');
+            form.reset();
+
+            // Reset custom category toggle state
+            if (isCustomCategoryMode) toggleCustomCategory();
+            populateCategoryDropdowns();
+
+            if (itemId) {
+                const item = inventory.find(i => i.id === itemId);
+                if (!item) return;
+
+                title.innerHTML = `<i class="ph ph-pencil-simple text-brand-600 text-xl"></i><span>Edit Consumable</span>`;
+                document.getElementById('item-id').value = item.id;
+                document.getElementById('item-name').value = item.name;
+                document.getElementById('item-category-select').value = item.category;
+                document.getElementById('item-brand').value = item.brand || '';
+                document.getElementById('item-qty').value = item.qty;
+                document.getElementById('item-min').value = item.minThreshold;
+                document.getElementById('item-unit').value = item.unit;
+                document.getElementById('item-location').value = item.location || '';
+                document.getElementById('item-notes').value = item.notes || '';
+            } else {
+                title.innerHTML = `<i class="ph ph-plus-circle text-brand-600 text-xl"></i><span>Add New Consumable</span>`;
+                document.getElementById('item-id').value = '';
+            }
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeItemModal() {
+            document.getElementById('item-modal').classList.add('hidden');
+        }
+
+        function saveItem(event) {
+            event.preventDefault();
+
+            const id = document.getElementById('item-id').value;
+            const name = document.getElementById('item-name').value.trim();
+            const category = isCustomCategoryMode
+                ? document.getElementById('item-category-custom').value.trim()
+                : document.getElementById('item-category-select').value;
+            const brand = document.getElementById('item-brand').value.trim();
+            const qty = parseInt(document.getElementById('item-qty').value, 10) || 0;
+            const minThreshold = parseInt(document.getElementById('item-min').value, 10) || 0;
+            const unit = document.getElementById('item-unit').value;
+            const location = document.getElementById('item-location').value.trim();
+            const notes = document.getElementById('item-notes').value.trim();
+
+            if (!name || !category) return;
+
+            if (id) {
+                // Update existing item
+                const index = inventory.findIndex(i => i.id === id);
+                if (index !== -1) {
+                    const oldQty = inventory[index].qty;
+                    inventory[index] = { id, name, category, brand, qty, minThreshold, unit, location, notes };
+
+                    // Log manual adjustment if quantity changed directly
+                    if (oldQty !== qty) {
+                        const diff = qty - oldQty;
+                        logs.push({
+                            id: 'log-' + Date.now(),
+                            timestamp: new Date().toISOString(),
+                            type: diff > 0 ? 'RESTOCK' : 'ISSUE',
+                            itemId: id,
+                            itemName: name,
+                            qty: Math.abs(diff),
+                            unit: unit,
+                            reference: 'Manual Inventory Count Adjustment'
+                        });
+                    }
+                    showToast('Consumable updated');
+                }
+            } else {
+                // Create new item
+                const newId = 'item-' + Date.now();
+                inventory.unshift({ id: newId, name, category, brand, qty, minThreshold, unit, location, notes });
+
+                if (qty > 0) {
+                    logs.push({
+                        id: 'log-' + Date.now(),
+                        timestamp: new Date().toISOString(),
+                        type: 'RESTOCK',
+                        itemId: newId,
+                        itemName: name,
+                        qty: qty,
+                        unit: unit,
+                        reference: 'Initial Stock Entry'
+                    });
+                }
+                showToast(`Added "${name}" to inventory`);
+            }
+
+            saveData();
+            renderInventory();
+            renderLogs();
+            closeItemModal();
+        }
+
+        function confirmDeleteItem(itemId) {
+            const item = inventory.find(i => i.id === itemId);
+            if (!item) return;
+
+            openConfirmModal(
+                'Delete Consumable?',
+                `Are you sure you want to remove "${item.name}" from the inventory list?`,
+                () => {
+                    inventory = inventory.filter(i => i.id !== itemId);
+                    saveData();
+                    renderInventory();
+                    showToast('Consumable removed', 'trash');
+                }
+            );
+        }
+
+        // =========================================================================
+        // 6. ISSUE / RESTOCK TRANSACTION MODAL LOGIC
+        // =========================================================================
+        function openTxModal(itemId, type) {
+            const item = inventory.find(i => i.id === itemId);
+            if (!item) return;
+
+            document.getElementById('tx-item-id').value = item.id;
+            document.getElementById('tx-type').value = type;
+            document.getElementById('tx-item-name').textContent = item.name;
+            document.getElementById('tx-item-brand').textContent = item.brand || item.category;
+            document.getElementById('tx-item-current').textContent = `${item.qty} ${item.unit}`;
+
+            const qtyInput = document.getElementById('tx-qty');
+            qtyInput.value = 1;
+
+            const refInput = document.getElementById('tx-reference');
+            refInput.value = '';
+
+            const titleEl = document.getElementById('tx-modal-title');
+            const refLabel = document.getElementById('tx-ref-label');
+            const submitBtn = document.getElementById('tx-submit-btn');
+            const quickChips = document.getElementById('quick-room-chips');
+
+            if (type === 'ISSUE') {
+                qtyInput.max = item.qty;
+                titleEl.innerHTML = `<i class="ph ph-minus-circle text-rose-600 text-xl"></i><span>Issue / Use Consumable</span>`;
+                refLabel.textContent = 'Issued To (Classroom / Department / Staff) *';
+                refInput.placeholder = 'e.g., Room 302 Projector, Staff Room';
+                submitBtn.className = 'w-full sm:w-auto inline-flex justify-center items-center gap-1.5 rounded-xl border border-transparent shadow-sm px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-sm font-medium text-white transition';
+                submitBtn.textContent = 'Confirm Issuance';
+                quickChips.classList.remove('hidden');
+            } else {
+                qtyInput.removeAttribute('max');
+                titleEl.innerHTML = `<i class="ph ph-plus-circle text-emerald-600 text-xl"></i><span>Restock Consumable</span>`;
+                refLabel.textContent = 'Restock Source / PO Number / Notes *';
+                refInput.placeholder = 'e.g., Supplier Delivery, PO #4512';
+                submitBtn.className = 'w-full sm:w-auto inline-flex justify-center items-center gap-1.5 rounded-xl border border-transparent shadow-sm px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-sm font-medium text-white transition';
+                submitBtn.textContent = 'Add to Stock';
+                quickChips.classList.add('hidden');
+            }
+
+            document.getElementById('tx-modal').classList.remove('hidden');
+            setTimeout(() => refInput.focus(), 100);
+        }
+
+        function closeTxModal() {
+            document.getElementById('tx-modal').classList.add('hidden');
+        }
+
+        function setTxRef(text) {
+            document.getElementById('tx-reference').value = text;
+        }
+
+        function submitTransaction(event) {
+            event.preventDefault();
+
+            const itemId = document.getElementById('tx-item-id').value;
+            const type = document.getElementById('tx-type').value;
+            const qty = parseInt(document.getElementById('tx-qty').value, 10);
+            const reference = document.getElementById('tx-reference').value.trim();
+
+            const itemIndex = inventory.findIndex(i => i.id === itemId);
+            if (itemIndex === -1 || qty <= 0) return;
+
+            const item = inventory[itemIndex];
+
+            if (type === 'ISSUE') {
+                if (qty > item.qty) {
+                    showToast(`Only ${item.qty} ${item.unit} available in stock`, 'warning');
+                    return;
+                }
+                item.qty -= qty;
+            } else {
+                item.qty += qty;
+            }
+
+            // Record transaction log
+            logs.push({
+                id: 'log-' + Date.now(),
+                timestamp: new Date().toISOString(),
+                type: type,
+                itemId: item.id,
+                itemName: item.name,
+                qty: qty,
+                unit: item.unit,
+                reference: reference
+            });
+
+            saveData();
+            renderInventory();
+            renderLogs();
+            closeTxModal();
+
+            const msg = type === 'ISSUE'
+                ? `Issued ${qty} ${item.unit} of ${item.name}`
+                : `Restocked +${qty} ${item.unit} of ${item.name}`;
+            showToast(msg);
+        }
+
+        // =========================================================================
+        // 7. CSV EXPORT & DATA RESET UTILITIES
+        // =========================================================================
+        function openExportModal() {
+            document.getElementById('export-modal').classList.remove('hidden');
+        }
+
+        function closeExportModal() {
+            document.getElementById('export-modal').classList.add('hidden');
+        }
+
+        function exportInventoryCSV() {
+            const headers = ['Item Name', 'Category', 'Brand/Compatibility', 'Current Quantity', 'Unit', 'Low Stock Alert Level', 'Status', 'Storage Location', 'Notes'];
+            const rows = inventory.map(item => {
+                const status = getStockStatus(item).label;
+                return [
+                    item.name,
+                    item.category,
+                    item.brand || '',
+                    item.qty,
+                    item.unit,
+                    item.minThreshold,
+                    status,
+                    item.location || '',
+                    item.notes || ''
+                ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+            });
+
+            downloadCSV([headers.join(','), ...rows].join('\n'), `School_ICT_Inventory_${new Date().toISOString().slice(0,10)}.csv`);
+            closeExportModal();
+            showToast('Inventory CSV downloaded');
+        }
+
+        function exportLogsCSV() {
+            const headers = ['Date & Time', 'Action', 'Item Name', 'Quantity', 'Unit', 'Room / Reference'];
+            const sorted = [...logs].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            const rows = sorted.map(log => {
+                return [
+                    new Date(log.timestamp).toLocaleString(),
+                    log.type,
+                    log.itemName,
+                    log.type === 'ISSUE' ? -log.qty : log.qty,
+                    log.unit || '',
+                    log.reference
+                ].map(val => `"${String(val).replace(/"/g, '""')}"`).join(',');
+            });
+
+            downloadCSV([headers.join(','), ...rows].join('\n'), `School_ICT_Usage_Logs_${new Date().toISOString().slice(0,10)}.csv`);
+            closeExportModal();
+            showToast('Usage Logs CSV downloaded');
+        }
+
+        function downloadCSV(csvContent, filename) {
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function openResetModal() {
+            openConfirmModal(
+                'Reset to Demo Data?',
+                'This will replace your current inventory and logs with the default school ICT sample items (10m HDMI, NEC/Epson lamps, Toners).',
+                () => {
+                    inventory = JSON.parse(JSON.stringify(DEFAULT_ITEMS));
+                    logs = JSON.parse(JSON.stringify(DEFAULT_LOGS));
+                    saveData();
+                    resetFilters();
+                    renderLogs();
+                    showToast('Demo data restored');
+                }
+            );
+        }
+
+        // =========================================================================
+        // 8. CUSTOM DIALOG & TOAST HELPERS
+        // =========================================================================
+        let pendingConfirmCallback = null;
+
+        function openConfirmModal(title, message, onConfirm) {
+            document.getElementById('confirm-title').textContent = title;
+            document.getElementById('confirm-message').textContent = message;
+            pendingConfirmCallback = onConfirm;
+            document.getElementById('confirm-modal').classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirm-modal').classList.add('hidden');
+            pendingConfirmCallback = null;
+        }
+
+        document.getElementById('confirm-action-btn').addEventListener('click', () => {
+            if (pendingConfirmCallback) pendingConfirmCallback();
+            closeConfirmModal();
+        });
+
+        let toastTimeout;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toast-msg');
+            const iconEl = document.getElementById('toast-icon');
+
+            msgEl.textContent = message;
+            if (type === 'warning') {
+                iconEl.className = 'ph ph-warning-circle text-amber-400 text-lg';
+            } else if (type === 'trash') {
+                iconEl.className = 'ph ph-trash text-rose-400 text-lg';
+            } else {
+                iconEl.className = 'ph ph-check-circle text-emerald-400 text-lg';
+            }
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+    </script>
+</body>
+</html>
